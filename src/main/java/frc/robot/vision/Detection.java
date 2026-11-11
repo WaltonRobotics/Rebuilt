@@ -22,10 +22,10 @@ import static org.wpilib.units.Units.Rotation;
 public class Detection {
     /* CLASS VARIABLES */
     // private final List<WaltCamera> m_cameras = WaltCamera.AllCameras;
-    private final WaltCamera m_camera = WaltCamera.m_intakeCam;
-    private final VisionSim m_visionSim = new VisionSim();
+    private static final WaltCamera m_camera = WaltCamera.m_intakeCam;
+    private static final VisionSim m_visionSim = new VisionSim();
 
-    private List<PhotonTrackedTarget> m_targetList = new LinkedList<>();
+    private static List<PhotonTrackedTarget> m_targetList = new LinkedList<>();
 
     /* METHODS */
     /**
@@ -48,7 +48,7 @@ public class Detection {
     //     }
     // }
 
-    private void processCameraData() {
+    private static void processCameraData() {
         List<PhotonPipelineResult> results = new LinkedList<>();
         
         results.addAll(m_camera.getAllUnreadResults());
@@ -92,7 +92,7 @@ public class Detection {
         return closestTarget;
     }
 
-    public PhotonTrackedTarget getLargestCluster() {
+    public static PhotonTrackedTarget getLargestCluster() {
         m_targetList.clear();
         processCameraData();
 
@@ -128,14 +128,14 @@ public class Detection {
         return bestClusterCenter != null ? bestClusterCenter : new PhotonTrackedTarget();
     }
 
-    public double getDistanceToObject(PhotonTrackedTarget target) {
+    public static double getDistanceToObject(PhotonTrackedTarget target) {
         double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
             kIntakeCTR.getZ(), kFuelDiameterMeters / 2.0, kIntakeCTR.getRotation().getY(), Math.toRadians(target.getPitch()));
 
         return distanceMeters;
     }
 
-    public Pose2d targetToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
+    public static Pose2d distanceToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
         double distance = getDistanceToObject(fuel);
         
         Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(fuel.yaw));
@@ -145,6 +145,10 @@ public class Detection {
         Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.fromDegrees(fuel.yaw));
 
         return robotPose.transformBy(fieldTransform);
+    }
+
+    public static Pose2d distanceToCluster(Pose2d robotPose) {
+        return distanceToPose(robotPose, getLargestCluster());
     }
 
     public void simAddFuel(Pose2d destination) {

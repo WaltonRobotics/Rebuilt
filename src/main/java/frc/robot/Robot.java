@@ -65,6 +65,7 @@ import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Swerve;
 import frc.robot.subsystems.Indexer;
+import frc.robot.vision.Detection;
 import frc.robot.vision.WaltCamera;
 import frc.util.HubShiftUtil;
 import frc.util.PerformanceMonitor;
@@ -417,19 +418,23 @@ public class Robot extends TimedRobot {
 
         Pose2dLogger log = new Pose2dLogger(kLogTab, "OD Pose");
 
-        Supplier<Pose2d> supplyPose = () -> testPoint;
+        // Supplier<Pose2d> supplyPose = () -> testPoint;
 
-        trg_toPose.whileTrue(
-            Commands.parallel(
-                Commands.run(() -> {
-                    if (testPoint.getY() < 6) {
-                        testPoint = testPoint.transformBy(new Transform2d(0, 0.05, Rotation2d.ZERO));
-                    }
-                    log.accept(testPoint);
-                }),
-                m_drivetrain.driveToPoint(supplyPose, 0.1, 0.1, kMaxTranslationMps * 0.5, kMaxAngularRps * 0.5, true)
-            )
-        ).onFalse(Commands.runOnce(() -> {testPoint = new Pose2d(2.5, 2, Rotation2d.ZERO);}));
+        // trg_toPose.whileTrue(
+        //     Commands.parallel(
+        //         Commands.run(() -> {
+        //             if (testPoint.getY() < 6) {
+        //                 testPoint = testPoint.transformBy(new Transform2d(0, 0.05, Rotation2d.ZERO));
+        //             }
+        //             log.accept(testPoint);
+        //         }),
+        //         m_drivetrain.driveToPoint(supplyPose, 0.1, 0.1, kMaxTranslationMps * 0.5, kMaxAngularRps * 0.5, true)
+        //     )
+        // ).onFalse(Commands.runOnce(() -> {testPoint = new Pose2d(2.5, 2, Rotation2d.ZERO);}));
+
+        trg_toPose.onTrue(Commands.run(() -> {
+            log.accept(m_drivetrain.getState().Pose);
+        }));
     
 
         //---OLD RUMBLE LOGIC
