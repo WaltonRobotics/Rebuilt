@@ -51,15 +51,15 @@ import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.RobotModeTriggers;
 import org.wpilib.command2.button.Trigger;
 
-import frc.robot.subsystems.shooter.Shooter;
+// import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.Constants.RobotK;
 import frc.robot.Constants.ShooterK;
-import frc.robot.autons.WaltAdaptableAutonFactory;
+// import frc.robot.autons.WaltAdaptableAutonFactory;
 // import frc.robot.autons.WaltPointToPointAutonFactory;
-import frc.robot.dashboards.AutonChooser;
+// import frc.robot.dashboards.AutonChooser;
 // import frc.robot.dashboards.BasicAutonChooser;
-import frc.robot.dashboards.AutonChooser;
-import frc.robot.autons.WaltAdaptableAutonFactory;
+// import frc.robot.dashboards.AutonChooser;
+// import frc.robot.autons.WaltAdaptableAutonFactory;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Intake;
@@ -120,20 +120,20 @@ public class Robot extends TimedRobot {
     //---INIT SUBSYSTEMS
     public final Swerve m_drivetrain = TunerConstants.createDrivetrain();
 
-    private final Shooter m_shooter = new Shooter(
-        () -> m_drivetrain.getState().Pose, 
-        () -> m_drivetrain.getStateCopy(),
-        () -> m_drivetrain.getChassisVelocities());
+    // private final Shooter m_shooter = new Shooter(
+    //     () -> m_drivetrain.getState().Pose, 
+    //     () -> m_drivetrain.getStateCopy(),
+    //     () -> m_drivetrain.getChassisVelocities());
 
     private final Intake m_intake = new Intake();
     private final Indexer m_indexer = new Indexer();
 
     // private final WaltVisualSim m_visualSim;
-    private final Superstructure m_superstructure = new Superstructure(m_intake, m_indexer, m_shooter);
+    private final Superstructure m_superstructure = new Superstructure(m_intake, m_indexer/*, m_shooter*/);
 
     //---AUTONS
     private final AutoFactory m_autoFactory = m_drivetrain.createAutoFactory();
-    private final WaltAdaptableAutonFactory m_adpatableAutonFactory = new WaltAdaptableAutonFactory(m_superstructure, m_autoFactory, m_intake, m_shooter, m_drivetrain);
+    // private final WaltAdaptableAutonFactory m_adpatableAutonFactory = new WaltAdaptableAutonFactory(m_superstructure, m_autoFactory, m_intake, m_shooter, m_drivetrain);
     // private final WaltPointToPointAutonFactory m_pointToPointAutonFactory = new WaltPointToPointAutonFactory(m_superstructure, m_intake, m_shooter, m_drivetrain);
     //---VISION
 
@@ -148,7 +148,7 @@ public class Robot extends TimedRobot {
     /* TRIGGERS */
     // private Trigger trg_optimalPrefireTime = new Trigger(HubShiftUtil.optimalPrefireTime());
     // private Trigger trg_comebackTime = new Trigger(HubShiftUtil.comebackTime());
-    private final Trigger trg_snappingBack = new Trigger(m_shooter.m_turret.isSnappingBack());
+    // private final Trigger trg_snappingBack = new Trigger(m_shooter.m_turret.isSnappingBack());
     private final Trigger trg_driverOverride = m_driver.b();
     private final Trigger trg_manipOverride = m_manipulator.b();
     private final Trigger trg_NOTmanipOverride = trg_manipOverride.negate();
@@ -220,7 +220,7 @@ public class Robot extends TimedRobot {
     private final PerformanceMonitor m_perfMonitor = new PerformanceMonitor(false);
 
     private Command m_chosenAuton;
-    private final Command m_preheaterCommand;
+    // private final Command m_preheaterCommand;
 
     /* CONSTRUCTOR */
     public Robot() {
@@ -239,7 +239,7 @@ public class Robot extends TimedRobot {
 
         lastGotTagMsmtTimer.start();
 
-        AutonChooser.initialize(m_adpatableAutonFactory);
+        // AutonChooser.initialize(m_adpatableAutonFactory);
         // BasicAutonChooser.initialize(m_pointToPointAutonFactory);
         long tChooserInit = System.nanoTime();
         System.out.printf("[INIT PROFILE] AutonChooser.initialize:  %7.1f ms%n", (tChooserInit - tPrev) * 1e-6);
@@ -254,20 +254,20 @@ public class Robot extends TimedRobot {
         System.out.printf("[INIT PROFILE] forceLoadChoreoClasses:   %7.1f ms%n", (tClassLoad - tPrev) * 1e-6);
         tPrev = tClassLoad;
 
-        m_adpatableAutonFactory.preloadAllTrajectories(AutonChooser.allTrajectoryNames());
+        // m_adpatableAutonFactory.preloadAllTrajectories(AutonChooser.allTrajectoryNames());
         long tPreload = System.nanoTime();
         System.out.printf("[INIT PROFILE] preloadAllTrajectories:   %7.1f ms%n", (tPreload - tPrev) * 1e-6);
         tPrev = tPreload;
 
-        AutonChooser.preheatAllRoutines();
+        // AutonChooser.preheatAllRoutines();
         long tPreheat = System.nanoTime();
         System.out.printf("[INIT PROFILE] preheatAllRoutines:       %7.1f ms%n", (tPreheat - tPrev) * 1e-6);
         tPrev = tPreheat;
 
         // 2027-TODO: Fix auton/choreo stuff!!!
-        RobotModeTriggers.autonomous().whileTrue(
-            AutonChooser.m_chooser.selectedCommandScheduler().withTimeout(20.3)
-        );
+        // RobotModeTriggers.autonomous().whileTrue(
+        //     AutonChooser.m_chooser.selectedCommandScheduler().withTimeout(20.3)
+        // );
 
         // set FPS limit on boot
         WaltCamera.setFpsLimit(true);
@@ -283,10 +283,10 @@ public class Robot extends TimedRobot {
         System.out.printf("[INIT PROFILE] misc (cameras/logging):   %7.1f ms%n", (tMisc - tPrev) * 1e-6);
         tPrev = tMisc;
 
-        m_preheaterCommand = AutonChooser.getPreheater();
+        // m_preheaterCommand = AutonChooser.getPreheater();
 
         // 2027-TODO: figure out auton/choreo!!!
-        CommandScheduler.getInstance().schedule(m_preheaterCommand);
+        // CommandScheduler.getInstance().schedule(m_preheaterCommand);
 
         long tEnd = System.nanoTime();
         System.out.printf("[INIT PROFILE] preheater cmd build:      %7.1f ms%n", (tEnd - tPrev) * 1e-6);
@@ -307,9 +307,9 @@ public class Robot extends TimedRobot {
         final double slowRotRps = kMaxAngularRps * rotationMult;
 
         return m_drivetrain.applyRequest(() -> {
-            if (trg_shoot.getAsBoolean() && m_shooter.m_turret.getTurretLocked()) {
-                return m_drivetrain.getStopReq();
-            } else {
+            // if (trg_shoot.getAsBoolean() && m_shooter.m_turret.getTurretLocked()) {
+            //     return m_drivetrain.getStopReq();
+            // } else {
                 double translationMps = kMaxTranslationMps;
                 double rotationalMps = kMaxAngularRps;
 
@@ -337,8 +337,9 @@ public class Robot extends TimedRobot {
                     .withVelocityX(driverXVelo) // Drive forward with Y (forward)
                     .withVelocityY(driverYVelo) // Drive left with X (left)
                     .withRotationalRate(driverYawRate); // Drive counterclockwise with negative X (left)
+            // }
             }
-        });
+        );
     }
 
     // private void setBothRumble(RumbleType type, double intensity) {
@@ -363,20 +364,20 @@ public class Robot extends TimedRobot {
         /* BUTTON BIDNDS */
         m_driver.leftBumper().and(trg_driverOverride).onTrue(m_drivetrain.runOnce(m_drivetrain::seedFieldCentric));    // Reset the field-centric heading on left bumper press.
 
-        trg_shoot
-            // .and(() -> m_shooter.m_turret.atPosition())
-            .and(trg_snappingBack.negate())
-            .whileTrue(m_superstructure.activateOuttakeShotCalc());
+        // trg_shoot
+        //     // .and(() -> m_shooter.m_turret.atPosition())
+        //     .and(trg_snappingBack.negate())
+        //     .whileTrue(m_superstructure.activateOuttakeShotCalc());
 
-        trg_shoot
-            .and(trg_snappingBack)
-            .whileTrue(m_superstructure.hoodAndFlywheelShotCalc());
+        // trg_shoot
+        //     .and(trg_snappingBack)
+        //     .whileTrue(m_superstructure.hoodAndFlywheelShotCalc());
 
-        trg_shoot
-            .and(trg_singlePlayer)
-            .whileTrue(
-                m_superstructure.intakeShimmy(() -> true)
-            ).debounce(3);
+        // trg_shoot
+        //     .and(trg_singlePlayer)
+        //     .whileTrue(
+        //         m_superstructure.intakeShimmy(() -> true)
+        //     ).debounce(3);
 
         // snapshot on each shoot press
         trg_shoot.onTrue(WaltCamera.takeSnapshotCmd());
@@ -399,22 +400,22 @@ public class Robot extends TimedRobot {
         trg_emergencyBarf.whileTrue(m_superstructure.emergencyBarf());
         trg_emergencyIntakeOnlyBarf.whileTrue(m_superstructure.emergencyBarfOnlyIntake());
 
-        trg_unjam.and(trg_shoot.negate()).whileTrue(m_superstructure.unjamCmd(() -> false));
-        trg_unjam.and(trg_shoot).whileTrue(m_superstructure.unjamCmd(()-> true));
+        // trg_unjam.and(trg_shoot.negate()).whileTrue(m_superstructure.unjamCmd(() -> false));
+        // trg_unjam.and(trg_shoot).whileTrue(m_superstructure.unjamCmd(()-> true));
 
         trg_homeIntake.onTrue(m_intake.intakeArmCurrentSenseHoming());
-        trg_homeHood.onTrue(m_shooter.m_hood.hoodCurrentSenseHomingCmd());
-        trg_reseedTurret.onTrue(Commands.runOnce(() -> m_shooter.m_turret.homeTurret(true)));
+        // trg_homeHood.onTrue(m_shooter.m_hood.hoodCurrentSenseHomingCmd());
+        // trg_reseedTurret.onTrue(Commands.runOnce(() -> m_shooter.m_turret.homeTurret(true)));
 
-        trg_lockShooting.onTrue(m_shooter.m_turret.setTurretLockCmd(true));
-        trg_unlockShooting.onTrue(m_shooter.m_turret.setTurretLockCmd(false));
+        // trg_lockShooting.onTrue(m_shooter.m_turret.setTurretLockCmd(true));
+        // trg_unlockShooting.onTrue(m_shooter.m_turret.setTurretLockCmd(false));
 
         trg_resetPoseLeft.onTrue(Commands.runOnce(() -> m_drivetrain.resetPose(kLeftResetPose)));
         trg_resetPoseRight.onTrue(Commands.runOnce(() -> m_drivetrain.resetPose(kRightResetPose)));
 
-        trg_addRPS.onTrue(Commands.runOnce(() -> m_shooter.adjustRpsBy(kRPSAdditionOnButton)));
-        trg_reduceRPS.onTrue(Commands.runOnce(() -> m_shooter.adjustRpsBy(-kRPSAdditionOnButton)));
-        trg_unadjustRps.onTrue(Commands.runOnce(() -> m_shooter.unadjustRps()));
+        // trg_addRPS.onTrue(Commands.runOnce(() -> m_shooter.adjustRpsBy(kRPSAdditionOnButton)));
+        // trg_reduceRPS.onTrue(Commands.runOnce(() -> m_shooter.adjustRpsBy(-kRPSAdditionOnButton)));
+        // trg_unadjustRps.onTrue(Commands.runOnce(() -> m_shooter.unadjustRps()));
 
         Pose2dLogger log = new Pose2dLogger(kLogTab, "OD Pose");
 
@@ -459,9 +460,9 @@ public class Robot extends TimedRobot {
         //     .finallyDo(() -> m_driver.setRumble(RumbleType.kBothRumble, 0))
     }
 
-    private void configureTestBindings() {
-        m_driver.getHID().povLeft().onTrue(m_shooter.m_hood.setHoodPosCmd(ShooterK.kHoodMinRots_double));
-        m_driver.getHID().povUp().onTrue(m_shooter.m_hood.setHoodPosCmd(ShooterK.kHoodMaxRots_double));
+    // private void configureTestBindings() {
+    //     m_driver.getHID().povLeft().onTrue(m_shooter.m_hood.setHoodPosCmd(ShooterK.kHoodMinRots_double));
+    //     m_driver.getHID().povUp().onTrue(m_shooter.m_hood.setHoodPosCmd(ShooterK.kHoodMaxRots_double));
 
         //---OTHER POSSIBLE BUTTON BINDS
         // m_driver.y().onTrue(m_shooter.driverRPSAlter(true));
@@ -475,7 +476,7 @@ public class Robot extends TimedRobot {
         // trg_swerveToObject.whileTrue(
         //     m_drivetrain.swerveToObject()
         // );
-    }
+    // }
 
     /* PERIODICS */
     @Override
@@ -567,7 +568,7 @@ public class Robot extends TimedRobot {
             m_disableChangeDelayTimer.reset();
             // m_shooter.m_turret.setTurretNeutralMode(NeutralModeValue.Coast);
             m_intake.setIntakeArmNeutralMode(NeutralModeValue.Coast);
-            m_shooter.m_hood.setHoodNeutralMode(NeutralModeValue.Coast);
+            // m_shooter.m_hood.setHoodNeutralMode(NeutralModeValue.Coast);
         }
         // m_chosenAuton = BasicAutonChooser.getAuton();
     }
@@ -580,7 +581,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
-        m_adpatableAutonFactory.startAutonTimer();
+        // m_adpatableAutonFactory.startAutonTimer();
         
         // if (m_chosenAuton != null) {
         //     CommandScheduler.getInstance().schedule(m_chosenAuton);
@@ -589,7 +590,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousPeriodic() {
-        log_autonTime.accept(m_adpatableAutonFactory.autonTimer.get());
+        // log_autonTime.accept(m_adpatableAutonFactory.autonTimer.get());
     }
 
     @Override
@@ -666,7 +667,7 @@ public class Robot extends TimedRobot {
         Pose2d robotPose = robotState.Pose;
         WaltCamera.m_visionSim.simulationPeriodic(robotPose);
         m_drivetrain.simulationPeriodic();
-        m_shooter.simulationPeriodic();
+        // m_shooter.simulationPeriodic();
         m_intake.simulationPeriodic();
         m_indexer.simulationPeriodic();
     }
