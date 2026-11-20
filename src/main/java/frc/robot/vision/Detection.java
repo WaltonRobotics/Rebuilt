@@ -48,17 +48,17 @@ public class Detection {
     //     }
     // }
 
-    private static void processCameraData() {
+    public static void processCameraData() {
+        
         List<PhotonPipelineResult> results = new LinkedList<>();
         
         results.addAll(m_camera.getAllUnreadResults());
 
         for (PhotonPipelineResult result : results) {
             if (result.hasTargets()) {
-                Optional<PhotonTrackedTarget> bestTarget = Optional.of(result.getBestTarget());
-
-                if (bestTarget.isPresent()) {
-                    m_targetList.add(bestTarget.get()); 
+                m_targetList.clear();
+                for (PhotonTrackedTarget target : result.getTargets()) {
+                    m_targetList.add(target);
                 }
             }
         }
@@ -67,8 +67,7 @@ public class Detection {
     /**
      * sort and find closest target
      */
-    public PhotonTrackedTarget getClosestObject() {
-        processCameraData();
+    public static PhotonTrackedTarget getClosestObject() {
         PhotonTrackedTarget closestTarget = new PhotonTrackedTarget();
 
         if (Robot.isSimulation()) {
@@ -94,7 +93,6 @@ public class Detection {
 
     public static PhotonTrackedTarget getLargestCluster() {
         m_targetList.clear();
-        processCameraData();
 
         //center b/c want to go to the center whenever toPose-ing, and also best place for comparison
         PhotonTrackedTarget bestClusterCenter = null;
@@ -135,7 +133,7 @@ public class Detection {
         return distanceMeters;
     }
 
-    public static Pose2d distanceToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
+    public static Pose2d getDistanceToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
         double distance = getDistanceToObject(fuel);
         
         Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(fuel.yaw));
@@ -148,7 +146,7 @@ public class Detection {
     }
 
     public static Pose2d distanceToCluster(Pose2d robotPose) {
-        return distanceToPose(robotPose, getLargestCluster());
+        return getDistanceToPose(robotPose, getLargestCluster());
     }
 
     public void simAddFuel(Pose2d destination) {

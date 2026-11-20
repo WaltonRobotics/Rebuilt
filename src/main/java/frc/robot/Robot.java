@@ -222,6 +222,8 @@ public class Robot extends TimedRobot {
     private Command m_chosenAuton;
     // private final Command m_preheaterCommand;
 
+    private int m_numOfResults = 0;
+
     /* CONSTRUCTOR */
     public Robot() {
         long t0 = System.nanoTime();
@@ -417,7 +419,8 @@ public class Robot extends TimedRobot {
         // trg_reduceRPS.onTrue(Commands.runOnce(() -> m_shooter.adjustRpsBy(-kRPSAdditionOnButton)));
         // trg_unadjustRps.onTrue(Commands.runOnce(() -> m_shooter.unadjustRps()));
 
-        Pose2dLogger log = new Pose2dLogger(kLogTab, "OD Pose");
+        DoubleLogger logDouble = new DoubleLogger(kLogTab, "OD DoubleLogger");
+        Pose2dLogger logPose2d = new Pose2dLogger(kLogTab, "OD Pose2dLogger");
 
         // Supplier<Pose2d> supplyPose = () -> testPoint;
 
@@ -433,8 +436,11 @@ public class Robot extends TimedRobot {
         //     )
         // ).onFalse(Commands.runOnce(() -> {testPoint = new Pose2d(2.5, 2, Rotation2d.ZERO);}));
 
-        trg_toPose.onTrue(Commands.run(() -> {
-            log.accept(m_drivetrain.getState().Pose);
+        trg_toPose.whileTrue(Commands.run(() -> {
+            logPose2d.accept(Detection.getDistanceToPose(m_drivetrain.getState().Pose, Detection.getClosestObject()));
+        }));
+        trg_toPose.whileFalse(Commands.run(() -> {
+            logPose2d.accept(Detection.getDistanceToPose(m_drivetrain.getState().Pose, Detection.getClosestObject()));
         }));
     
 
@@ -503,6 +509,8 @@ public class Robot extends TimedRobot {
                 m_visionSeenLastSec = estimatedRobotPose.timestampSeconds;
             }
         }
+
+        Detection.processCameraData();
 
         m_periodicTracer.addEpoch("VisionUpdate");
 

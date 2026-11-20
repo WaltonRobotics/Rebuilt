@@ -53,7 +53,7 @@ public class WaltCamera extends PhotonCamera {
         new WaltCamera("BR_HAT", VisionK.kBackRightCTR)
     ));
 
-    public static final WaltCamera m_intakeCam = new WaltCamera("INTAKE", VisionK.kIntakeCTR);
+    public static final WaltCamera m_intakeCam = new WaltCamera("PC_Camera", VisionK.kIntakeCTR);
 
     public static void setFpsLimit(boolean limited) {
         int fpsLimit = limited ? kGlobalFpsLimit : kGlobalFps;
