@@ -437,9 +437,11 @@ public class Robot extends TimedRobot {
         // ).onFalse(Commands.runOnce(() -> {testPoint = new Pose2d(2.5, 2, Rotation2d.ZERO);}));
 
         trg_toPose.whileTrue(Commands.run(() -> {
+            logDouble.accept(Detection.getDistanceToObject(Detection.getClosestObject()));
             logPose2d.accept(Detection.getDistanceToPose(m_drivetrain.getState().Pose, Detection.getClosestObject()));
         }));
         trg_toPose.whileFalse(Commands.run(() -> {
+            logDouble.accept(Detection.getDistanceToObject(Detection.getClosestObject()));
             logPose2d.accept(Detection.getDistanceToPose(m_drivetrain.getState().Pose, Detection.getClosestObject()));
         }));
     

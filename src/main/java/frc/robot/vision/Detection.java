@@ -127,7 +127,7 @@ public class Detection {
     }
 
     public static double getDistanceToObject(PhotonTrackedTarget target) {
-        double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
+        double distanceMeters = -0.324444 + (1.69 / 1.17) * PhotonUtils.calculateDistanceToTargetMeters(
             kIntakeCTR.getZ(), kFuelDiameterMeters / 2.0, kIntakeCTR.getRotation().getY(), Math.toRadians(target.getPitch()));
 
         return distanceMeters;
@@ -136,13 +136,13 @@ public class Detection {
     public static Pose2d getDistanceToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
         double distance = getDistanceToObject(fuel);
         
-        Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(fuel.yaw));
+        Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(fuel.yaw).unaryMinus());
 
         Translation2d robotToTargetTranslation = cameraToTargetTranslation.plus(kIntakeCTR.getTranslation().toTranslation2d());
 
-        Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.fromDegrees(fuel.yaw));
+        // Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.ZERO);
 
-        return robotPose.transformBy(fieldTransform);
+        return new Pose2d(robotToTargetTranslation.plus(robotPose.getTranslation()), Rotation2d.ZERO);
     }
 
     public static Pose2d distanceToCluster(Pose2d robotPose) {
