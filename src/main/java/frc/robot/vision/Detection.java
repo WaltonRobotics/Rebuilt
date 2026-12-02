@@ -127,8 +127,23 @@ public class Detection {
     }
 
     public static double getDistanceToObject(PhotonTrackedTarget target) {
-        double distanceMeters = -0.324444 + (1.69 / 1.17) * PhotonUtils.calculateDistanceToTargetMeters(
+        // variables for math
+        double mI = 1.69 / 1.17; // initial regression slope
+        double bI = -0.324444;   // initial regression y-intercept
+        double mL = 0.005646;    // left side yaw regression slope
+        double bL = -0.003352;   // left side yaw regression y-intercept
+        double mR = 0.008121;    // right side yaw regression slope
+        double bR = -0.004117;   // right side yaw regression y-intercept
+        
+        // initial formula from PhotonUtils
+        double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
             kIntakeCTR.getZ(), kFuelDiameterMeters / 2.0, kIntakeCTR.getRotation().getY(), Math.toRadians(target.getPitch()));
+        // linear regression to account for inaccuracy in raw distance
+        distanceMeters = mI * distanceMeters + bI;
+        // linear regression to account for inaccuracy in yaw - differs depending on negative or positive yaw
+        double inaccuracy = (target.getYaw() > 0 ? mL * distanceMeters + bL
+                                                 : mR * distanceMeters + bR) * Math.abs(target.getYaw());
+        distanceMeters += inaccuracy;
 
         return distanceMeters;
     }
