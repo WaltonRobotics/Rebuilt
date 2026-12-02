@@ -111,8 +111,8 @@ public class Robot extends TimedRobot {
     private final SlewRateLimiter limit_driverYawRate = new SlewRateLimiter(0.30);
 
     //---CONTROLLERS
-    private final CommandNiDsXboxController m_driver = new CommandNiDsXboxController(0);
-    private final CommandNiDsXboxController m_manipulator = new CommandNiDsXboxController(1);
+    private final CommandXboxController m_driver = new CommandXboxController(0);
+    private final CommandXboxController m_manipulator = new CommandXboxController(1);
 
     // Cached so the drive default-command lambda doesn't allocate a Trigger every tick.
     private final Trigger trg_driverSlow = m_driver.leftTrigger().and(m_driver.b());
@@ -173,7 +173,7 @@ public class Robot extends TimedRobot {
     private final Trigger trg_emergencyIntakeOnlyBarf = m_manipulator.rightTrigger().and(trg_NOTmanipOverride);
 
     private final Trigger trg_homeIntake =  m_manipulator.x().and(trg_manipOverride);
-    private final Trigger trg_homeHood = m_manipulator.start().and(trg_manipOverride);
+    // private final Trigger trg_homeHood = m_manipulator.start().and(trg_manipOverride);
     private final Trigger trg_reseedTurret = m_manipulator.y().and(trg_manipOverride);
 
     //---MISC TRGs
