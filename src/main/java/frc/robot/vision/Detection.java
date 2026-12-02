@@ -16,47 +16,35 @@ import org.wpilib.math.geometry.Translation2d;
 
 import frc.robot.Robot;
 import static frc.robot.Constants.VisionK.*;
-import static org.wpilib.units.Units.Rotation;
 
 
 public class Detection {
     /* CLASS VARIABLES */
-    // private final List<WaltCamera> m_cameras = WaltCamera.AllCameras;
     private static final WaltCamera m_camera = WaltCamera.m_intakeCam;
     private static final VisionSim m_visionSim = new VisionSim();
 
     private static List<PhotonTrackedTarget> m_targetList = new LinkedList<>();
 
+    // variables for getDistanceToObject() method linear regression formulas
+    private static double mI = 1.69 / 1.17; // initial regression slope
+    private static double bI = -0.324444;   // initial regression y-intercept
+    private static double mL = 0.005646;    // left side yaw regression slope
+    private static double bL = -0.003352;   // left side yaw regression y-intercept
+    private static double mR = 0.008121;    // right side yaw regression slope
+    private static double bR = -0.004117;   // right side yaw regression y-intercept
+
     /* METHODS */
     /**
-     * loops through the pipeline results and adds target data results to a list of targetData
+     * Processes all pipeline results from the detection camera.
      */
-    // private void processCameraData() {
-    //     List<PhotonPipelineResult> results = new LinkedList<>();
-    //     for(PhotonCamera camera : m_cameras) {
-    //         results.addAll(camera.getAllUnreadResults());
-    //     }
-
-    //     for (PhotonPipelineResult result : results) {
-    //         if (result.hasTargets()) {
-    //             Optional<PhotonTrackedTarget> bestTarget = Optional.of(result.getBestTarget());
-
-    //             if (bestTarget.isPresent()) {
-    //                 m_targetList.add(bestTarget.get()); 
-    //             }
-    //         }
-    //     }
-    // }
-
     public static void processCameraData() {
-        
         List<PhotonPipelineResult> results = new LinkedList<>();
-        
         results.addAll(m_camera.getAllUnreadResults());
 
         for (PhotonPipelineResult result : results) {
             if (result.hasTargets()) {
                 m_targetList.clear();
+
                 for (PhotonTrackedTarget target : result.getTargets()) {
                     m_targetList.add(target);
                 }
@@ -65,40 +53,59 @@ public class Detection {
     }
 
     /**
-     * sort and find closest target
+     * Returns the closest detected object by distance.
+     * @return the closest detected object
      */
     public static PhotonTrackedTarget getClosestObject() {
         PhotonTrackedTarget closestTarget = new PhotonTrackedTarget();
-
-        if (Robot.isSimulation()) {
-            m_targetList = m_visionSim.simFuelList();
-        }
-
+        // if (Robot.isSimulation()) {
+        //     m_targetList = m_visionSim.simFuelList();
+        // }
         if (m_targetList.size() > 0) {
             double closestArea = 0;
-                    
+
             for (PhotonTrackedTarget target : m_targetList) {
                 double area = target.getArea();
-
-                //closer the target, the larger the area
+                // closer the target, the larger the area
                 if (area > closestArea) {
                     closestTarget = target;
                     closestArea = area;
                 }
             }
         }
-
         return closestTarget;
     }
 
+    /**
+     * Calculates the distance to the object passed in.
+     * @param target the object to measure distance from
+     * @return the distance to the object in meters
+     */
+    public static double getDistanceToObject(PhotonTrackedTarget target) {
+        // initial formula from PhotonUtils
+        double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
+            kIntakeCTR.getZ(), kFuelDiameterMeters / 2.0, kIntakeCTR.getRotation().getY(), Math.toRadians(target.getPitch()));
+        // linear regression to account for inaccuracy in raw distance
+        distanceMeters = mI * distanceMeters + bI;
+        // linear regression to account for inaccuracy in yaw - differs depending on negative or positive yaw
+        double inaccuracy = (target.getYaw() > 0 ? mL * distanceMeters + bL
+                                                 : mR * distanceMeters + bR) * Math.abs(target.getYaw());
+        distanceMeters += inaccuracy;
+
+        return distanceMeters;
+    }
+
+    /**
+     * Returns the largest detected cluster.
+     * @return the largest detected cluster
+     */
     public static PhotonTrackedTarget getLargestCluster() {
         m_targetList.clear();
 
-        //center b/c want to go to the center whenever toPose-ing, and also best place for comparison
+        // center b/c want to go to the center whenever toPose-ing, and also best place for comparison
         PhotonTrackedTarget bestClusterCenter = null;
-        //weight the cluster based off area
+        // weight the cluster based off area
         double maxClusterWeight = 0;
-        
 
         if (!m_targetList.isEmpty()) {
             for (PhotonTrackedTarget primaryTarget : m_targetList) {
@@ -107,7 +114,7 @@ public class Detection {
                 for (PhotonTrackedTarget secondaryTarget : m_targetList) {
                     if (primaryTarget == secondaryTarget) continue;
 
-                    //calc the difference in targets (how far they are from each other)
+                    // calc the difference in targets (how far they are from each other)
                     double deltaYaw = Math.abs(primaryTarget.yaw - secondaryTarget.yaw);
                     double deltaPitch = Math.abs(primaryTarget.pitch - secondaryTarget.pitch);
 
@@ -126,32 +133,16 @@ public class Detection {
         return bestClusterCenter != null ? bestClusterCenter : new PhotonTrackedTarget();
     }
 
-    public static double getDistanceToObject(PhotonTrackedTarget target) {
-        // variables for math
-        double mI = 1.69 / 1.17; // initial regression slope
-        double bI = -0.324444;   // initial regression y-intercept
-        double mL = 0.005646;    // left side yaw regression slope
-        double bL = -0.003352;   // left side yaw regression y-intercept
-        double mR = 0.008121;    // right side yaw regression slope
-        double bR = -0.004117;   // right side yaw regression y-intercept
+    /**
+     * Returns the pose of a passed in {@link PhotonTrackedTarget} based off the pose of the robot.
+     * @param robotPose the pose of the robot
+     * @param target the {@link PhotonTrackedTarget} to get the pose of
+     * @return the pose of the passed in {@link PhotonTrackedTarget}
+     */
+    private static Pose2d getPose(Pose2d robotPose, PhotonTrackedTarget target) {
+        double distance = getDistanceToObject(target);
         
-        // initial formula from PhotonUtils
-        double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
-            kIntakeCTR.getZ(), kFuelDiameterMeters / 2.0, kIntakeCTR.getRotation().getY(), Math.toRadians(target.getPitch()));
-        // linear regression to account for inaccuracy in raw distance
-        distanceMeters = mI * distanceMeters + bI;
-        // linear regression to account for inaccuracy in yaw - differs depending on negative or positive yaw
-        double inaccuracy = (target.getYaw() > 0 ? mL * distanceMeters + bL
-                                                 : mR * distanceMeters + bR) * Math.abs(target.getYaw());
-        distanceMeters += inaccuracy;
-
-        return distanceMeters;
-    }
-
-    public static Pose2d getDistanceToPose(Pose2d robotPose, PhotonTrackedTarget fuel) {
-        double distance = getDistanceToObject(fuel);
-        
-        Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(fuel.yaw).unaryMinus());
+        Translation2d cameraToTargetTranslation = PhotonUtils.estimateCameraToTargetTranslation(distance, Rotation2d.fromDegrees(target.yaw).unaryMinus());
 
         Translation2d robotToTargetTranslation = cameraToTargetTranslation.plus(kIntakeCTR.getTranslation().toTranslation2d());
 
@@ -160,11 +151,25 @@ public class Detection {
         return new Pose2d(robotToTargetTranslation.plus(robotPose.getTranslation()), Rotation2d.ZERO);
     }
 
-    public static Pose2d distanceToCluster(Pose2d robotPose) {
-        return getDistanceToPose(robotPose, getLargestCluster());
+    /**
+     * Returns the pose of the closest detected object.
+     * @param robotPose the pose of the robot
+     * @return the pose of the closest detected object
+     */
+    public static Pose2d getClosestObjectPose(Pose2d robotPose) {
+        return getPose(robotPose, getClosestObject());
     }
 
-    public void simAddFuel(Pose2d destination) {
-        m_visionSim.getSimDebugField().getObject("fuel").setPose(destination);
+    /**
+     * Returns the pose of the center of the largest detected cluster.
+     * @param robotPose the pose of the robot
+     * @return the pose of the center of the largest detected cluster
+     */
+    public static Pose2d getLargestClusterPose(Pose2d robotPose) {
+        return getPose(robotPose, getLargestCluster());
     }
+
+    // public void simAddFuel(Pose2d destination) {
+    //     m_visionSim.getSimDebugField().getObject("fuel").setPose(destination);
+    // }
 }
