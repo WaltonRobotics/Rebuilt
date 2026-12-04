@@ -224,6 +224,8 @@ public class Robot extends TimedRobot {
 
     private int m_numOfResults = 0;
 
+    private Pose2d m_objectTargetPose;
+
     /* CONSTRUCTOR */
     public Robot() {
         long t0 = System.nanoTime();
@@ -289,6 +291,8 @@ public class Robot extends TimedRobot {
 
         // 2027-TODO: figure out auton/choreo!!!
         // CommandScheduler.getInstance().schedule(m_preheaterCommand);
+
+        m_objectTargetPose = Detection.getClosestObjectPose(m_drivetrain.getState().Pose);
 
         long tEnd = System.nanoTime();
         System.out.printf("[INIT PROFILE] preheater cmd build:      %7.1f ms%n", (tEnd - tPrev) * 1e-6);
@@ -438,13 +442,20 @@ public class Robot extends TimedRobot {
 
         trg_toPose.whileTrue(Commands.run(() -> {
             logDouble.accept(Detection.getDistanceToObject(Detection.getClosestObject()));
-            logPose2d.accept(Detection.getClosestObjectPose(m_drivetrain.getState().Pose));
-        }));
+            logPose2d.accept(m_objectTargetPose);
+            m_intake.setIntakeRollersVelocity(3);
+        }).alongWith(
+            m_drivetrain.driveToPoint(() -> m_objectTargetPose, 0.1, 0.1, 3, 3, false)
+        ));
+
         trg_toPose.whileFalse(Commands.run(() -> {
             logDouble.accept(Detection.getDistanceToObject(Detection.getClosestObject()));
             logPose2d.accept(Detection.getClosestObjectPose(m_drivetrain.getState().Pose));
         }));
-    
+
+        trg_toPose.onFalse(Commands.run(() -> {
+            m_intake.setIntakeRollersVelocity(0);
+        }));
 
         //---OLD RUMBLE LOGIC
         // Trigger trg_hubActiveOrPassing =
@@ -614,6 +625,9 @@ public class Robot extends TimedRobot {
     public void teleopInit() {
         // HubShiftUtil.initialize();
         // m_shooter.m_hood.hoodCurrentSenseHomingCmd();
+        trg_toPose.whileFalse(Commands.run(() -> {
+            m_objectTargetPose = Detection.getClosestObjectPose(m_drivetrain.getState().Pose);
+        }));
     }
 
     @Override

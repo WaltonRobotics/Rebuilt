@@ -13,6 +13,9 @@ import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 
 import static frc.robot.Constants.VisionK.*;
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.Rotation;
 
 
 public class Detection {
@@ -146,7 +149,11 @@ public class Detection {
         // transformation rotate about the origin
         Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.ZERO);
 
-        return robotPose.transformBy(fieldTransform);
+        Pose2d objectPose = robotPose.transformBy(fieldTransform);
+
+        objectPose = objectPose.transformBy(new Transform2d(0, 0, new Rotation2d(Degrees.of(target.getYaw()).unaryMinus())));
+
+        return objectPose;
     }
 
     /**
