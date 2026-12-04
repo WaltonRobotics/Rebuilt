@@ -2,9 +2,7 @@ package frc.robot.vision;
 
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
 
-import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonUtils;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
@@ -14,14 +12,13 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 
-import frc.robot.Robot;
 import static frc.robot.Constants.VisionK.*;
 
 
 public class Detection {
     /* CLASS VARIABLES */
     private static final WaltCamera m_camera = WaltCamera.m_intakeCam;
-    private static final VisionSim m_visionSim = new VisionSim();
+    // private static final VisionSim m_visionSim = new VisionSim();
 
     private static List<PhotonTrackedTarget> m_targetList = new LinkedList<>();
 
@@ -146,9 +143,10 @@ public class Detection {
 
         Translation2d robotToTargetTranslation = cameraToTargetTranslation.plus(kIntakeCTR.getTranslation().toTranslation2d());
 
-        // Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.ZERO);
+        // transformation rotate about the origin
+        Transform2d fieldTransform = new Transform2d(robotToTargetTranslation, Rotation2d.ZERO);
 
-        return new Pose2d(robotToTargetTranslation.plus(robotPose.getTranslation()), Rotation2d.ZERO);
+        return robotPose.transformBy(fieldTransform);
     }
 
     /**
